@@ -212,78 +212,24 @@
 
   <header>
     <div class="school-icon">🏫</div>
-    <h1>اسم المدرسة</h1>
+    <h1>EVA International School for Applied Technology</h1>
     <p>الاستعلام عن نتيجة الطلاب — العام الدراسي 2025 / 2026</p>
   </header>
 
-  <!-- ── Step 1: Upload Excel ── -->
-  <div class="card">
-    <div class="card-title">📂 الخطوة الأولى — رفع ملف Excel</div>
-
-    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
-      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" />
-      <div class="upload-icon">📊</div>
-      <p>اضغط هنا لاختيار ملف Excel</p>
-      <small>يدعم: .xlsx / .xls / .csv</small>
-    </div>
-
-    <div class="file-status" id="fileStatus"></div>
-
-    <details>
-      <summary>📋 كيف يجب أن يكون شكل ملف Excel؟</summary>
-      <div style="overflow-x:auto;margin-top:8px;">
-        <table class="format-table">
-          <thead>
-            <tr>
-              <th>nationalId</th>
-              <th>seat</th>
-              <th>name</th>
-              <th>nameEn</th>
-              <th>grade</th>
-              <th>اللغة العربية</th>
-              <th>اللغة الإنجليزية</th>
-              <th>الرياضيات</th>
-              <th>العلوم</th>
-              <th>الدراسات الاجتماعية</th>
-              <th>التربية الدينية</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>30201150100012</td>
-              <td>10042</td>
-              <td>أحمد محمد علي</td>
-              <td>Ahmed Mohamed Ali</td>
-              <td>الصف الثالث الإعدادي</td>
-              <td>88</td>
-              <td>75</td>
-              <td>92</td>
-              <td>80</td>
-              <td>70</td>
-              <td>95</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p style="font-size:12px;color:#888;margin-top:8px;">
-        ⚠️ الصف الأول هو العناوين (headers) — أسماء المواد بالضبط كما هي في الجدول أعلاه
-      </p>
-    </details>
-  </div>
-
-  <!-- ── Step 2: Lookup ── -->
+  <!-- Auto-loaded data -->
+<!-- ── Step 2: Lookup ── -->
   <div class="card">
     <div class="card-title">🔍 الخطوة الثانية — الاستعلام عن النتيجة</div>
 
     <div class="field">
       <label for="nid">الرقم القومي</label>
-      <input type="text" id="nid" placeholder="مثال: 30201150100012" maxlength="14" inputmode="numeric" disabled />
+      <input type="text" id="nid" placeholder="مثال: 30201150100012" maxlength="14" inputmode="numeric" />
     </div>
     <div class="field">
       <label for="seat">رقم الجلوس</label>
-      <input type="text" id="seat" placeholder="مثال: 10042" maxlength="10" inputmode="numeric" disabled />
+      <input type="text" id="seat" placeholder="مثال: 10042" maxlength="10" inputmode="numeric" />
     </div>
-    <button class="primary" id="lookupBtn" onclick="lookup()" disabled>🔍 عرض النتيجة</button>
+    <button class="primary" id="lookupBtn" onclick="lookup()" >🔍 عرض النتيجة</button>
 
     <div id="output"></div>
   </div>
@@ -305,79 +251,22 @@
     const PASS_PERCENT = 50;
     const MAX_PER_SUBJECT = 100;
 
-    let STUDENTS = [];
+    
+let STUDENTS = [{"nationalId": 30201150100012, "seat": 10042, "name": "أحمد محمد علي", "nameEn": "Ahmed Mohamed Ali", "grade": "الصف الثالث الإعدادي", "اللغة العربية": 88, "اللغة الإنجليزية": 75, "الرياضيات": 92, "العلوم": 80, "الدراسات الاجتماعية": 70, "التربية الدينية": 95}, {"nationalId": 30304220100025, "seat": 10051, "name": "سارة أحمد إبراهيم", "nameEn": "Sara Ahmed Ibrahim", "grade": "الصف الثالث الإعدادي", "اللغة العربية": 91, "اللغة الإنجليزية": 85, "الرياضيات": 55, "العلوم": 78, "الدراسات الاجتماعية": 82, "التربية الدينية": 98}, {"nationalId": 30105100200031, "seat": 10063, "name": "محمود خالد حسن", "nameEn": "Mahmoud Khaled Hassan", "grade": "الصف الثالث الإعدادي", "اللغة العربية": 60, "اللغة الإنجليزية": 45, "الرياضيات": 38, "العلوم": 52, "الدراسات الاجتماعية": 61, "التربية الدينية": 90}];
 
-    // ── Drag & Drop ──
-    const zone = document.getElementById('uploadZone');
-    zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag'); });
-    zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
-    zone.addEventListener('drop', e => {
-      e.preventDefault();
-      zone.classList.remove('drag');
-      const file = e.dataTransfer.files[0];
-      if (file) processFile(file);
-    });
-    document.getElementById('fileInput').addEventListener('change', e => {
-      if (e.target.files[0]) processFile(e.target.files[0]);
-    });
+STUDENTS = STUDENTS.map(row => ({
+    nationalId: String(row.nationalId || '').trim(),
+    seat: String(row.seat || '').trim(),
+    name: String(row.name || '').trim(),
+    nameEn: String(row.nameEn || '').trim(),
+    grade: String(row.grade || '').trim(),
+    subjects: SUBJECT_COLS.filter(col => col in row).map(col => ({
+        name: col,
+        score: Number(row[col]) || 0,
+        total: 100
+    }))
+}));
 
-    // ── Read & parse Excel ──
-    function processFile(file) {
-      const status = document.getElementById('fileStatus');
-      const reader = new FileReader();
-
-      reader.onload = function(e) {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
-          const sheet = workbook.Sheets[workbook.SheetNames[0]];
-          const rows  = XLSX.utils.sheet_to_json(sheet, { defval: '' });
-
-          if (!rows.length) throw new Error('الملف فارغ');
-
-          // Validate required columns
-          const first = rows[0];
-          const required = ['nationalId', 'seat', 'name', 'nameEn', 'grade'];
-          const missing  = required.filter(c => !(c in first));
-          if (missing.length) throw new Error('الأعمدة الناقصة: ' + missing.join(', '));
-
-          // Build student list
-          STUDENTS = rows.map(row => ({
-            nationalId: String(row.nationalId).trim(),
-            seat:       String(row.seat).trim(),
-            name:       String(row.name).trim(),
-            nameEn:     String(row.nameEn).trim(),
-            grade:      String(row.grade).trim(),
-            subjects:   SUBJECT_COLS
-              .filter(col => col in row)
-              .map(col => ({
-                name:  col,
-                score: Number(row[col]) || 0,
-                total: MAX_PER_SUBJECT
-              }))
-          }));
-
-          status.className = 'file-status ok';
-          status.textContent = '✅ تم تحميل الملف بنجاح — ' + STUDENTS.length + ' طالب';
-
-          // Enable lookup
-          document.getElementById('nid').disabled      = false;
-          document.getElementById('seat').disabled     = false;
-          document.getElementById('lookupBtn').disabled = false;
-          document.getElementById('output').innerHTML  = '';
-
-        } catch(err) {
-          status.className = 'file-status error';
-          status.textContent = '❌ خطأ في قراءة الملف: ' + err.message;
-          STUDENTS = [];
-          document.getElementById('nid').disabled       = true;
-          document.getElementById('seat').disabled      = true;
-          document.getElementById('lookupBtn').disabled = true;
-        }
-      };
-
-      reader.readAsArrayBuffer(file);
-    }
 
     // ── Lookup ──
     function lookup() {
